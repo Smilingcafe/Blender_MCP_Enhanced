@@ -1,0 +1,331 @@
+[
+  {
+    "name": "inspect",
+    "description": "Read a bounded scene summary; pass names for detailed object properties.",
+    "inputSchema": {
+      "properties": {
+        "names": {
+          "items": {
+            "type": "string"
+          },
+          "type": "array"
+        },
+        "limit": {
+          "default": 20,
+          "type": "integer"
+        },
+        "offset": {
+          "default": 0,
+          "type": "integer"
+        },
+        "geometry": {
+          "default": false,
+          "type": "boolean"
+        }
+      },
+      "type": "object"
+    }
+  },
+  {
+    "name": "discover",
+    "description": "List operation summaries, or fetch one operation's arguments.",
+    "inputSchema": {
+      "properties": {
+        "operation": {
+          "type": "string"
+        }
+      },
+      "type": "object"
+    }
+  },
+  {
+    "name": "execute",
+    "description": "Execute up to 100 {'op': name, ...arguments} steps. Returns counts/errors, not full scene data. dry_run checks syntax/permissions only. guarded=true snapshots and rolls back scene on failure (needs history,save,write). Default partial.",
+    "inputSchema": {
+      "properties": {
+        "steps": {
+          "items": {
+            "type": "object"
+          },
+          "type": "array"
+        },
+        "dry_run": {
+          "default": false,
+          "type": "boolean"
+        },
+        "timeout": {
+          "default": 180,
+          "type": "integer"
+        },
+        "guarded": {
+          "default": false,
+          "type": "boolean"
+        },
+        "label": {
+          "default": "batch",
+          "type": "string"
+        },
+        "request_id": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "steps"
+      ],
+      "type": "object"
+    }
+  },
+  {
+    "name": "capture",
+    "description": "PNG preview, longest edge 64..1024, scene aspect ratio: camera render or viewport (interactive only). Defaults to EEVEE. Use SCENE to preserve project shading or CYCLES for ray tracing.",
+    "inputSchema": {
+      "properties": {
+        "size": {
+          "default": 512,
+          "type": "integer"
+        },
+        "view": {
+          "default": "camera",
+          "type": "string"
+        },
+        "engine": {
+          "type": "string"
+        },
+        "timeout": {
+          "default": 180,
+          "type": "integer"
+        }
+      },
+      "type": "object"
+    }
+  },
+  {
+    "name": "diff",
+    "description": "Compare 1..100 named objects with prior token. geometry adds evaluated mesh and world transform hashes.",
+    "inputSchema": {
+      "properties": {
+        "names": {
+          "items": {
+            "type": "string"
+          },
+          "type": "array"
+        },
+        "since": {
+          "default": "",
+          "type": "string"
+        },
+        "geometry": {
+          "default": false,
+          "type": "boolean"
+        }
+      },
+      "required": [
+        "names"
+      ],
+      "type": "object"
+    }
+  },
+  {
+    "name": "pick_camera",
+    "description": "Current camera geometry hit at normalized top-left coords. Not viewport or stale frames.",
+    "inputSchema": {
+      "properties": {
+        "x": {
+          "type": "number"
+        },
+        "y": {
+          "type": "number"
+        }
+      },
+      "required": [
+        "x",
+        "y"
+      ],
+      "type": "object"
+    }
+  },
+  {
+    "name": "recipe",
+    "description": "Trusted Python build(params): list/put/get/check/patch/versions/activate/call. Pass expected=current hash to overwrite. Rechecks disk on call. guarded snapshots the scene.",
+    "inputSchema": {
+      "properties": {
+        "action": {
+          "type": "string"
+        },
+        "name": {
+          "default": "",
+          "type": "string"
+        },
+        "source": {
+          "type": "string"
+        },
+        "revision": {
+          "default": "",
+          "type": "string"
+        },
+        "expected": {
+          "default": "",
+          "type": "string"
+        },
+        "old": {
+          "default": "",
+          "type": "string"
+        },
+        "new": {
+          "default": "",
+          "type": "string"
+        },
+        "params": {
+          "type": "object"
+        },
+        "guarded": {
+          "default": false,
+          "type": "boolean"
+        },
+        "timeout": {
+          "default": 180,
+          "type": "integer"
+        },
+        "request_id": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "action"
+      ],
+      "type": "object"
+    }
+  },
+  {
+    "name": "history",
+    "description": "Scene snapshots: status, usage, sessions, log, checkpoint, branch(label), pin(version), unpin(confirm), prune(budget_mib, confirm to apply). undo/redo/switch(label)/restore(version)/resume(session) require confirm=true, open a working copy and reset Blender native undo.",
+    "inputSchema": {
+      "properties": {
+        "action": {
+          "default": "status",
+          "type": "string"
+        },
+        "label": {
+          "default": "",
+          "type": "string"
+        },
+        "version": {
+          "default": "",
+          "type": "string"
+        },
+        "session": {
+          "default": "",
+          "type": "string"
+        },
+        "confirm": {
+          "default": false,
+          "type": "boolean"
+        },
+        "offset": {
+          "default": 0,
+          "type": "integer"
+        },
+        "limit": {
+          "default": 20,
+          "type": "integer"
+        },
+        "budget_mib": {
+          "type": "integer"
+        },
+        "timeout": {
+          "default": 180,
+          "type": "integer"
+        },
+        "request_id": {
+          "type": "string"
+        }
+      },
+      "type": "object"
+    }
+  },
+  {
+    "name": "review",
+    "description": "Workbench geometry sheet. Auto views or 1..6 front/right/left/back/top/bottom/iso; detail is subset, [\"@auto\"] for small details or [\"@smallest\"] for a separate 256..3072px render.",
+    "inputSchema": {
+      "properties": {
+        "names": {
+          "items": {
+            "type": "string"
+          },
+          "type": "array"
+        },
+        "views": {
+          "items": {
+            "type": "string"
+          },
+          "type": "array"
+        },
+        "detail": {
+          "items": {
+            "type": "string"
+          },
+          "type": "array"
+        },
+        "size": {
+          "default": 448,
+          "type": "integer"
+        },
+        "hd": {
+          "default": 1280,
+          "type": "integer"
+        },
+        "padding": {
+          "default": 0.08,
+          "type": "number"
+        },
+        "timeout": {
+          "default": 300,
+          "type": "integer"
+        }
+      },
+      "required": [
+        "names"
+      ],
+      "type": "object"
+    }
+  },
+  {
+    "name": "viewport",
+    "description": "Focus objects, orient like review, orbit in degrees, zoom, SOLID/WIREFRAME/MATERIAL. Optional preview 64..1024 in interactive Blender.",
+    "inputSchema": {
+      "properties": {
+        "names": {
+          "items": {
+            "type": "string"
+          },
+          "type": "array"
+        },
+        "view": {
+          "default": "",
+          "type": "string"
+        },
+        "yaw": {
+          "default": 0,
+          "type": "number"
+        },
+        "pitch": {
+          "default": 0,
+          "type": "number"
+        },
+        "zoom": {
+          "default": 1,
+          "type": "number"
+        },
+        "shading": {
+          "default": "",
+          "type": "string"
+        },
+        "preview": {
+          "default": 0,
+          "type": "integer"
+        }
+      },
+      "type": "object"
+    }
+  }
+]
